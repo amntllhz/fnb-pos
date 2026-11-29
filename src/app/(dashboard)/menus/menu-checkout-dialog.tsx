@@ -46,7 +46,10 @@ export function MenuCheckoutDialog({ open, onOpenChange, items, totalPrice, onSu
 
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogContent className="sm:max-w-sm space-y-1">
+            <DialogContent className={cn(
+                'space-y-1 transition-all duration-200',
+                receipt ? 'lg:max-w-sm' : 'lg:max-w-2xl'
+            )}>
                 {receipt ? null : (
                     <DialogHeader>
                         <div className="flex items-center gap-2">
@@ -62,123 +65,129 @@ export function MenuCheckoutDialog({ open, onOpenChange, items, totalPrice, onSu
                     <MenuCheckoutSuccess receipt={receipt} onDone={() => handleOpenChange(false)} />
                 ) : (
                     <>
-                        {/* Order Summary */}
-                        <div className="rounded-lg bg-muted/50 space-y-2">
-                            <p className="text-xs font-medium text-neutral-400">Ringkasan Pesanan</p>
-                            <div className="space-y-1 max-h-36 overflow-y-auto pr-2">
-                                {items.map((item) => (
-                                    <div key={item.id} className="flex items-center justify-between text-xs">
-                                        <span className="text-foreground truncate max-w-[60%]">
-                                            {item.name}
-                                            <span className="text-muted-foreground ml-1">×{item.qty}</span>
-                                        </span>
-                                        <span className="font-medium tabular-nums shrink-0">
-                                            {formatRupiah(item.price * item.qty)}
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                            <Separator />
-                            <div className="flex items-center justify-between bg-neutral-50 ring ring-neutral-200 ring-inset rounded-md py-1.5 px-2">
-                                <span className="text-xs text-muted-foreground">Total</span>
-                                <span className="text-sm text-prim font-bold">{formatRupiah(totalPrice)}</span>
-                            </div>
-                        </div>
+                        <div className='grid lg:grid-cols-2 gap-4'>
 
-                        {/* Nama customer: wajib */}
-                        <Field>
-                            <FieldLabel className="text-xs text-neutral-400" htmlFor="customer-name">Nama Customer</FieldLabel>
-                            <InputGroup>
-                                <InputGroupInput
-                                    id="customer-name"
-                                    value={customerName}
-                                    onChange={(e) => checkout.changeCustomerName(e.target.value)}
-                                    placeholder="Nama pemesan"
-                                    maxLength={50}
-                                    aria-invalid={!!customerError}
-                                    className="text-xs"
-                                />
-                            </InputGroup>
-                            {customerError && <FieldError className="text-[10px]">{customerError}</FieldError>}
-                        </Field>
-
-                        {/* Kasir yang bertugas */}
-                        <Field>
-                            <FieldLabel className="text-xs text-neutral-400">Kasir</FieldLabel>
-                            <Select value={cashierId} onValueChange={checkout.changeCashierId}>
-                                <SelectTrigger size="sm" className="w-full text-xs">
-                                    <SelectValue placeholder="Pilih kasir" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {cashiers.map((c) => (
-                                        <SelectItem key={c.id} value={c.id} className="text-xs">{c.name}</SelectItem>
+                            {/* Order Summary */}
+                            <div className="rounded-lg bg-muted/50 space-y-2">
+                                <p className="text-xs font-medium text-neutral-400">Ringkasan Pesanan</p>
+                                <div className="space-y-1 overflow-y-auto pr-2">
+                                    {items.map((item) => (
+                                        <div key={item.id} className="flex items-center justify-between text-xs">
+                                            <span className="text-foreground truncate max-w-[60%]">
+                                                {item.name}
+                                                <span className="text-muted-foreground ml-1">×{item.qty}</span>
+                                            </span>
+                                            <span className="font-medium tabular-nums shrink-0">
+                                                {formatRupiah(item.price * item.qty)}
+                                            </span>
+                                        </div>
                                     ))}
-                                </SelectContent>
-                            </Select>
-                        </Field>
-
-                        {/* Payment Method */}
-                        <Field>
-                            <FieldLabel className="text-xs text-neutral-400">Metode Pembayaran</FieldLabel>
-                            <div className="grid grid-cols-4 gap-1.5">
-                                {PAYMENT_METHODS.map((method) => {
-                                    const Icon = paymentIcons[method]
-                                    return (
-                                        <button
-                                            key={method}
-                                            type="button"
-                                            onClick={() => checkout.selectPaymentMethod(method)}
-                                            aria-pressed={paymentMethod === method}
-                                            className={cn(
-                                                'flex flex-col items-center gap-1 rounded-lg border p-2.5 text-[10px] font-medium transition-all duration-150',
-                                                paymentMethod === method
-                                                    ? 'border-prim bg-prim/5 text-prim'
-                                                    : 'border-border text-muted-foreground hover:border-prim/40 hover:text-foreground'
-                                            )}
-                                        >
-                                            <Icon className="size-4" />
-                                            {paymentMethodLabels[method]}
-                                        </button>
-                                    )
-                                })}
+                                </div>
+                                <Separator />
+                                <div className="flex items-center justify-between bg-neutral-50 ring ring-neutral-200 ring-inset rounded-md py-1.5 px-2">
+                                    <span className="text-xs text-muted-foreground">Total</span>
+                                    <span className="text-sm text-prim font-bold">{formatRupiah(totalPrice)}</span>
+                                </div>
                             </div>
-                        </Field>
 
-                        {/* Cash Amount Input: hanya untuk CASH */}
-                        {paymentMethod === 'CASH' && (
-                            <Field>
-                                <FieldLabel className="text-xs text-neutral-400" htmlFor="amount-paid">
-                                    Uang Diterima
-                                </FieldLabel>
-                                <InputGroup>
-                                    <InputGroupAddon>
-                                        <InputGroupText className="text-neutral-400">Rp</InputGroupText>
-                                    </InputGroupAddon>
-                                    <NumericFormat
-                                        customInput={InputGroupInput}
-                                        id="amount-paid"
-                                        thousandSeparator="."
-                                        decimalSeparator=","
-                                        allowNegative={false}
-                                        value={amountPaid}
-                                        onValueChange={(values) => checkout.changeAmountPaid(values.floatValue)}
-                                        placeholder="0"
-                                        aria-invalid={!!fieldError}
-                                        className="text-xs"
-                                    />
-                                </InputGroup>
-                                {fieldError && <FieldError className="text-[10px]">{fieldError}</FieldError>}
-                                {amountPaid !== undefined && amountPaid >= totalPrice && (
-                                    <p className="text-[10px] text-muted-foreground">
-                                        Kembalian:{' '}
-                                        <span className="font-semibold text-green-600">
-                                            {formatRupiah(amountPaid - totalPrice)}
-                                        </span>
-                                    </p>
+                            <div className='flex flex-col space-y-4'>
+                                {/* Nama customer: wajib */}
+                                <Field>
+                                    <FieldLabel className="text-xs text-neutral-400" htmlFor="customer-name">Nama Customer</FieldLabel>
+                                    <InputGroup>
+                                        <InputGroupInput
+                                            id="customer-name"
+                                            value={customerName}
+                                            onChange={(e) => checkout.changeCustomerName(e.target.value)}
+                                            placeholder="Nama pemesan"
+                                            maxLength={50}
+                                            aria-invalid={!!customerError}
+                                            className="text-xs"
+                                        />
+                                    </InputGroup>
+                                    {customerError && <FieldError className="text-[10px]">{customerError}</FieldError>}
+                                </Field>
+
+                                {/* Kasir yang bertugas */}
+                                <Field>
+                                    <FieldLabel className="text-xs text-neutral-400">Kasir</FieldLabel>
+                                    <Select value={cashierId} onValueChange={checkout.changeCashierId}>
+                                        <SelectTrigger size="sm" className="w-full text-xs">
+                                            <SelectValue placeholder="Pilih kasir" />
+                                        </SelectTrigger>
+                                        <SelectContent position='popper' className='p-1'>
+                                            {cashiers.map((c) => (
+                                                <SelectItem key={c.id} value={c.id} className="text-xs">{c.name}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </Field>
+
+                                {/* Metode pembayaran */}
+                                <Field>
+                                    <FieldLabel className="text-xs text-neutral-400">Metode Pembayaran</FieldLabel>
+                                    <div className="grid grid-cols-4 gap-1.5">
+                                        {PAYMENT_METHODS.map((method) => {
+                                            const Icon = paymentIcons[method]
+                                            return (
+                                                <button
+                                                    key={method}
+                                                    type="button"
+                                                    onClick={() => checkout.selectPaymentMethod(method)}
+                                                    aria-pressed={paymentMethod === method}
+                                                    className={cn(
+                                                        'flex flex-col items-center gap-1 rounded-lg border p-2.5 text-[10px] font-medium transition-all duration-150',
+                                                        paymentMethod === method
+                                                            ? 'border-prim bg-prim/5 text-prim'
+                                                            : 'border-border text-muted-foreground hover:border-prim/40 hover:text-foreground'
+                                                    )}
+                                                >
+                                                    <Icon className="size-4" />
+                                                    {paymentMethodLabels[method]}
+                                                </button>
+                                            )
+                                        })}
+                                    </div>
+                                </Field>
+
+                                {/* Cash Amount Input: hanya untuk CASH */}
+                                {paymentMethod === 'CASH' && (
+                                    <Field>
+                                        <FieldLabel className="text-xs text-neutral-400" htmlFor="amount-paid">
+                                            Uang Diterima
+                                        </FieldLabel>
+                                        <InputGroup>
+                                            <InputGroupAddon>
+                                                <InputGroupText className="text-neutral-400">Rp</InputGroupText>
+                                            </InputGroupAddon>
+                                            <NumericFormat
+                                                customInput={InputGroupInput}
+                                                id="amount-paid"
+                                                thousandSeparator="."
+                                                decimalSeparator=","
+                                                allowNegative={false}
+                                                value={amountPaid}
+                                                onValueChange={(values) => checkout.changeAmountPaid(values.floatValue)}
+                                                placeholder="0"
+                                                aria-invalid={!!fieldError}
+                                                className="text-xs"
+                                            />
+                                        </InputGroup>
+                                        {fieldError && <FieldError className="text-[10px]">{fieldError}</FieldError>}
+                                        {amountPaid !== undefined && amountPaid >= totalPrice && (
+                                            <p className="text-[10px] text-muted-foreground">
+                                                Kembalian:{' '}
+                                                <span className="font-semibold text-green-600">
+                                                    {formatRupiah(amountPaid - totalPrice)}
+                                                </span>
+                                            </p>
+                                        )}
+                                    </Field>
                                 )}
-                            </Field>
-                        )}
 
+                            </div>
+
+                        </div>
                         <DialogFooter className="-mx-4 -mb-4 mt-2">
                             <Button
                                 type="button"
