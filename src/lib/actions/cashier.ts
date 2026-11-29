@@ -1,36 +1,29 @@
 'use server'
 
-import { z } from 'zod'
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { hashPassword } from 'better-auth/crypto'
 import { auth } from '@/lib/auth'
 import { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
-
-const cashierSchema = z.object({
-    name: z.string().trim().min(1, 'Nama wajib diisi').max(50, 'Nama maksimal 50 karakter'),
-    email: z.string().trim().toLowerCase().email('Email tidak valid'),
-    password: z.string().min(8, 'Password minimal 8 karakter').max(128),
-})
+import { cashierSchema } from '@/lib/cashier-schema'
 
 export async function createCashier(prevState: unknown, formData: FormData) {
-    // 1. Hanya owner yang boleh menambah akun
+    // 1. Cek login — cuma owner yang boleh nambah akun kasir
     const session = await auth.api.getSession({ headers: await headers() })
     if (!session) return { error: 'Belum login', success: false }
-    if (session.user.role !== 'OWNER') return { error: 'Hanya owner yang bisa menambah kasir', success: false }
+    if (session.user.role !== 'OWNER') return { error: 'Anda tidak memiliki hak akses untuk menambah kasir', success: false }
 
-    // 2. Validasi input
+    // 2. Validasi input — jangan percaya data dari client mentah-mentah
     const parsed = cashierSchema.safeParse({
         name: formData.get('name'),
         email: formData.get('email'),
         password: formData.get('password'),
     })
-    if (!parsed.success) return { error: parsed.error.issues[0].message, success: false }
+    if (!parsed.success) return { error: 'Validasi gagal. Silahkan periksa kembali inputan Anda.', success: false }
     const { name, email, password } = parsed.data
 
-    // 3. User dan akun login dibuat bersamaan, supaya tidak ada user tanpa akun.
-    //    Role selalu KASIR, tidak bisa diisi dari form.
+    // 3. Simpan — user sama akun login dibikin barengan biar gak ada user tanpa akun, role dipaksa KASIR
     const passwordHash = await hashPassword(password)
     try {
         await prisma.$transaction(async (tx) => {
@@ -53,6 +46,8 @@ export async function createCashier(prevState: unknown, formData: FormData) {
         return { error: 'Gagal menambah kasir. Coba lagi.', success: false }
     }
 
+    // 4. Kasih tau Next.js: data di halaman /cashiers udah berubah, refresh cache-nya
     revalidatePath('/cashiers')
+
     return { error: null, success: true }
 }
