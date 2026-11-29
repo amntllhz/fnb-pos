@@ -30,7 +30,7 @@ export function DynamicBreadcrumb() {
                     {/* Home Link (Opsional) */}
                     <BreadcrumbItem className="text-xs text-neutral-400">
                         <BreadcrumbLink asChild>
-                            <Link href="/dashboard">Dashboard</Link>
+                            <Link href="/overview">Ringkasan</Link>
                         </BreadcrumbLink>
                     </BreadcrumbItem >
 
