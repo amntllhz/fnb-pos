@@ -3,18 +3,18 @@ import { getBusinessDate } from "@/lib/business-date"
 import { DAY, getSalesSummary, percentChange, previousRange } from "@/lib/queries/summary"
 import { CLOSE_HOUR, OPEN_HOUR } from "@/lib/business-hours"
 
-export const DASHBOARD_PRESETS = ["today", "yesterday", "7d"] as const
-export type DashboardPreset = (typeof DASHBOARD_PRESETS)[number]
+export const OVERVIEW_PRESETS = ["today", "yesterday", "7d"] as const
+export type OverviewPreset = (typeof OVERVIEW_PRESETS)[number]
 
 /** Nilai tak dikenal jatuh ke "today", sama seperti filosofi parser URL di History. */
-export function parsePreset(value: string | undefined): DashboardPreset {
-    return DASHBOARD_PRESETS.find((p) => p === value) ?? "today"
+export function parsePreset(value: string | undefined): OverviewPreset {
+    return OVERVIEW_PRESETS.find((p) => p === value) ?? "today"
 }
 
 type Viewer = { role?: string | null }
 
 
-const COMPARE_LABEL: Record<DashboardPreset, string> = {
+const COMPARE_LABEL: Record<OverviewPreset, string> = {
     today: "kemarin",
     yesterday: "hari sebelumnya",
     "7d": "7 hari sebelumnya",
@@ -27,7 +27,7 @@ const hourFormat = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Jakarta",
 })
 
-function presetRange(preset: DashboardPreset) {
+function presetRange(preset: OverviewPreset) {
     const today = getBusinessDate()
     if (preset === "yesterday") {
         const day = new Date(today.getTime() - DAY)
@@ -37,7 +37,7 @@ function presetRange(preset: DashboardPreset) {
     return { from: today, to: today }
 }
 
-export async function getDashboard(presetParam: DashboardPreset, viewer: Viewer) {
+export async function getOverview(presetParam: OverviewPreset, viewer: Viewer) {
     // Data yang dilihat kasir dan owner sama (seluruh toko), bedanya kasir hanya boleh periode hari ini
     const preset = viewer.role === "OWNER" ? presetParam : "today"
 
@@ -107,4 +107,4 @@ export async function getDashboard(presetParam: DashboardPreset, viewer: Viewer)
     }
 }
 
-export type DashboardResult = Awaited<ReturnType<typeof getDashboard>>
+export type OverviewResult = Awaited<ReturnType<typeof getOverview>>

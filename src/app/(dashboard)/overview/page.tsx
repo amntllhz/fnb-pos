@@ -1,12 +1,12 @@
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
-import { getDashboard, parsePreset } from "@/lib/queries/dashboard"
-import { DashboardView } from "./dashboard-view"
+import { getOverview, parsePreset } from "@/lib/queries/overview"
+import { OverviewView } from "./overview-view"
 import type { Metadata } from "next"
 
-export const metadata: Metadata = { title: "Dashboard" }
-export default async function DashboardPage({
+export const metadata: Metadata = { title: "Overview" }
+export default async function OverviewPage({
     searchParams,
 }: {
     searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -15,9 +15,9 @@ export default async function DashboardPage({
     if (!session) redirect("/login")
 
     const range = (await searchParams).range
-    const result = await getDashboard(parsePreset(Array.isArray(range) ? range[0] : range), {
+    const result = await getOverview(parsePreset(Array.isArray(range) ? range[0] : range), {
         role: session.user.role,
     })
 
-    return <DashboardView result={result} isOwner={session.user.role === "OWNER"} />
+    return <OverviewView result={result} isOwner={session.user.role === "OWNER"} />
 }

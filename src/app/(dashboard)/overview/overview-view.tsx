@@ -3,7 +3,6 @@
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
-import { ArrowDown, ArrowUp } from "lucide-react"
 import NoData from "@/assets/no-data.svg"
 import { DynamicBreadcrumb } from "@/components/dynamic-breadcrumb"
 import { EmptyState } from "@/components/empty-state"
@@ -11,7 +10,7 @@ import { Stat } from "@/components/stat-card"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { formatRupiah } from "@/lib/format"
-import type { DashboardResult } from "@/lib/queries/dashboard"
+import type { OverviewResult } from "@/lib/queries/overview"
 import { cn } from "@/lib/utils"
 import { RevenueBarChart } from "@/components/revenue-bar-chart"
 import { MethodPieChart } from "@/components/method-pie-chart"
@@ -29,7 +28,7 @@ const cardClass = "rounded-xl border bg-card p-4"
 const hh = (hour: number) => String(hour).padStart(2, "0")
 
 // ponytail: batang dari div biasa, tanpa library chart
-function HourlyChart({ data }: { data: DashboardResult["byHour"] }) {
+function HourlyChart({ data }: { data: OverviewResult["byHour"] }) {
     const peak = data.reduce((a, b) => (b.total > a.total ? b : a))
 
     return (
@@ -63,7 +62,7 @@ function HourlyChart({ data }: { data: DashboardResult["byHour"] }) {
     )
 }
 
-function MenuRanking({ items }: { items: DashboardResult["menuRanking"] }) {
+function MenuRanking({ items }: { items: OverviewResult["menuRanking"] }) {
     const [bestFirst, setBestFirst] = useState(true)
 
     // ponytail: semua menu sudah ada di props, jadi urutan cukup dihitung di client
@@ -134,7 +133,7 @@ function MenuRanking({ items }: { items: DashboardResult["menuRanking"] }) {
     )
 }
 
-function Body({ result }: { result: DashboardResult }) {
+function Body({ result }: { result: OverviewResult }) {
     const { summary, change, compareLabel } = result
 
     return (
@@ -167,7 +166,7 @@ function Body({ result }: { result: DashboardResult }) {
     )
 }
 
-export function DashboardView({ result, isOwner }: { result: DashboardResult; isOwner: boolean }) {
+export function OverviewView({ result, isOwner }: { result: OverviewResult; isOwner: boolean }) {
     const router = useRouter()
     const pathname = usePathname()
     const [isPending, startTransition] = useTransition()
