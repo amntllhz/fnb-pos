@@ -10,10 +10,10 @@ import { cn } from "@/lib/utils"
 
 // Kunci config = nilai PaymentMethod, supaya cocok dengan nameKey di data
 const config = {
-    CASH: { label: paymentMethodLabels.CASH, colors: { light: ["#16a34a"], dark: ["#4ade80"] } },
-    EWALLET: { label: paymentMethodLabels.EWALLET, colors: { light: ["#2563eb"], dark: ["#60a5fa"] } },
-    BANK_TRANSFER: { label: paymentMethodLabels.BANK_TRANSFER, colors: { light: ["#f59e0b"], dark: ["#fbbf24"] } },
-    QRIS: { label: paymentMethodLabels.QRIS, colors: { light: ["#8b5cf6"], dark: ["#a78bfa"] } },
+    CASH: { label: paymentMethodLabels.CASH, colors: { light: ["#FF1D25"] } },
+    EWALLET: { label: paymentMethodLabels.EWALLET, colors: { light: ["#ffb900"] } },
+    BANK_TRANSFER: { label: paymentMethodLabels.BANK_TRANSFER, colors: { light: ["#ad46ff"] } },
+    QRIS: { label: paymentMethodLabels.QRIS, colors: { light: ["#ff2056"] } },
 } satisfies ChartConfig
 
 /** Kartu komposisi metode pembayaran: pie evilcharts + daftar nominal, persen, dan jumlah transaksi. */
