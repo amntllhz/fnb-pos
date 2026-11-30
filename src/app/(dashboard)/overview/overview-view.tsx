@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils"
 import { RevenueBarChart } from "@/components/revenue-bar-chart"
 import { MethodPieChart } from "@/components/method-pie-chart"
 import { Button } from "@/components/ui/button"
+import { ArrowDown, ArrowUp, Flame } from "lucide-react"
 
 
 const PRESET_LABELS = { today: "Hari Ini", yesterday: "Kemarin", "7d": "7 Hari" } as const
@@ -125,13 +126,18 @@ function MenuRanking({ items }: { items: OverviewResult["menuRanking"] }) {
             ) : (
                 // Tinggi pas 5 baris (5 x h-8 = max-h-40), sisanya bisa digulir
                 <ol className="mt-3 max-h-42 overflow-y-auto pr-1">
-                    {sorted.map((m, i) => (
-                        <li key={m.id} className="flex space-y-3 items-center gap-2 text-xs">
-                            <span className="w-4 tabular-nums text-neutral-400">{i + 1}</span>
-                            <span className="min-w-0 flex-1 truncate">{m.name}</span>
-                            <span className="font-medium tabular-nums">{m.qty} pcs</span>
-                        </li>
-                    ))}
+                    {sorted.map((m, i) => {
+                        // Tanda "api" hanya di mode terlaris, untuk 3 teratas yang benar-benar terjual
+                        const hot = bestFirst && i < 3 && m.qty > 0
+                        return (
+                            <li key={m.id} className={cn("flex mb-1 py-1 items-center gap-2 rounded-md px-2 text-xs", hot && "bg-linear-to-r from-prim/15 to-prim/5")}>
+                                <span className={cn("w-4 tabular-nums", hot ? "font-semibold text-prim" : "text-neutral-400")}>{i + 1}</span>
+                                <span className="min-w-0 flex-1 truncate">{m.name}</span>
+                                {hot && <Flame className="size-3.5 shrink-0 text-prim" aria-label="Terlaris" />}
+                                <span className="font-medium tabular-nums">{m.qty} porsi</span>
+                            </li>
+                        )
+                    })}
                 </ol>
             )}
         </div>
