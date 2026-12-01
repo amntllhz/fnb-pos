@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils"
 const config = {
     CASH: { label: paymentMethodLabels.CASH, colors: { light: ["#FF1D25"] } },
     EWALLET: { label: paymentMethodLabels.EWALLET, colors: { light: ["#ffb900"] } },
-    BANK_TRANSFER: { label: paymentMethodLabels.BANK_TRANSFER, colors: { light: ["#ad46ff"] } },
-    QRIS: { label: paymentMethodLabels.QRIS, colors: { light: ["#ff2056"] } },
+    BANK_TRANSFER: { label: paymentMethodLabels.BANK_TRANSFER, colors: { light: ["#ff637e"] } },
+    QRIS: { label: paymentMethodLabels.QRIS, colors: { light: ["#ed6aff"] } },
 } satisfies ChartConfig
 
 /** Kartu komposisi metode pembayaran: pie evilcharts + daftar nominal, persen, dan jumlah transaksi. */
