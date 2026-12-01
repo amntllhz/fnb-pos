@@ -6,7 +6,7 @@ export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl
 
     // Belum login, tapi coba akses halaman terproteksi → tendang ke /login
-    if (!sessionCookie && pathname.startsWith("/dashboard")) {
+    if (!sessionCookie && pathname.startsWith("/overview")) {
         return NextResponse.redirect(new URL("/login", request.url))
     }
 
@@ -14,5 +14,12 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ["/dashboard/:path*"],
+    matcher: [
+        "/overview/:path*",
+        "/menus/:path*",
+        "/history/:path*",
+        "/report/:path*",
+        "/cashiers/:path*",
+        "/setting/:path*",
+    ],
 }

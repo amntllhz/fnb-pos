@@ -15,7 +15,7 @@ export default async function ReportPage({
     const session = await auth.api.getSession({ headers: await headers() })
     if (!session) redirect("/login")
     // Layout hanya cek login, jadi kasir yang mengetik /report langsung harus ditolak di sini
-    if (session.user.role !== "OWNER") redirect("/dashboard")
+    if (session.user.role !== "OWNER") redirect("/overview")
 
     // ponytail: pakai ulang parser History, field selain from/to diabaikan
     const result = await getReport(parseHistoryParams(await searchParams))
