@@ -32,6 +32,13 @@ export async function getHistory(params: HistoryParams, viewer: Viewer) {
         ...(params.method ? { paymentMethod: params.method } : {}),
         ...(params.status ? { status: params.status } : {}),
         ...(orderNumber !== undefined ? { orderNumber } : {}),
+        ...(params.q
+            ? {
+                OR: [
+                    { customerName: { contains: params.q, mode: "insensitive" } },
+                    ...(orderNumber !== undefined ? [{ orderNumber }] : []),
+                ],
+            } : {}),
     }
 
     const pageSize = params.size
@@ -48,6 +55,7 @@ export async function getHistory(params: HistoryParams, viewer: Viewer) {
             id: true,
             orderDate: true,
             orderNumber: true,
+            customerName: true,
             createdAt: true,
             total: true,
             paymentMethod: true,
@@ -64,6 +72,7 @@ export async function getHistory(params: HistoryParams, viewer: Viewer) {
             id: o.id,
             canVoid: o.status === "COMPLETED" && dateToYmd(o.orderDate) === now.todayYmd && !isFinalDay(now.todayYmd, now),
             orderNumber: o.orderNumber,
+            customerName: o.customerName,
             createdAt: o.createdAt.toISOString(),
             cashierName: o.cashier.name,
             paymentMethod: o.paymentMethod,

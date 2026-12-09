@@ -140,3 +140,21 @@ export async function setMenuAvailability(menuId: unknown, isAvailable: unknown)
     revalidatePath('/menus/manage')
     return { success: true as const, error: null }
 }
+
+export async function setAllMenusAvailable() {
+    // 1. Cek login — owner sama kasir sama-sama boleh, kayak toggle satuan
+    const session = await auth.api.getSession({ headers: await headers() })
+    if (!session) return { error: 'Belum login', success: false }
+
+    // 2. Update — cuma menu aktif yang lagi habis, menu arsip dibiarin
+    await prisma.menu.updateMany({
+        where: { isActive: true, isAvailable: false },
+        data: { isAvailable: true },
+    })
+
+    // 3. Kasih tau Next.js: data di halaman menu udah berubah, refresh cache-nya
+    revalidatePath('/menus')
+    revalidatePath('/menus/manage')
+
+    return { error: null, success: true }
+}

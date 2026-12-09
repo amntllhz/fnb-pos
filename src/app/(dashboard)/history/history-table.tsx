@@ -13,10 +13,11 @@ export function HistoryTable({ rows, onSelect }: { rows: HistoryRow[]; onSelect:
                 <TableHeader>
                     <TableRow className="hover:bg-transparent">
                         <TableHead className={headClass}>No. Transaksi</TableHead>
+                        <TableHead className={headClass}>Pelanggan</TableHead>
                         <TableHead className={headClass}>Waktu</TableHead>
                         <TableHead className={headClass}>Kasir</TableHead>
                         <TableHead className={headClass}>Metode</TableHead>
-                        <TableHead className={headClass}>Item</TableHead>
+                        <TableHead className={headClass}>Qty</TableHead>
                         <TableHead className={headClass}>Total</TableHead>
                         <TableHead className={headClass}>Status</TableHead>
                     </TableRow>
@@ -31,6 +32,9 @@ export function HistoryTable({ rows, onSelect }: { rows: HistoryRow[]; onSelect:
                             onKeyDown={(e) => e.key === "Enter" && onSelect(row)}
                         >
                             <TableCell className="text-xs text-center font-medium">{formatOrderNumber(row.orderNumber)}</TableCell>
+                            <TableCell className="text-xs text-center" title={row.customerName ?? undefined}>
+                                {row.customerName ?? "-"}
+                            </TableCell>
                             <TableCell className="text-xs text-center text-neutral-500">{formatDateTime(row.createdAt)}</TableCell>
                             <TableCell className="text-xs text-center">{row.cashierName}</TableCell>
                             <TableCell className="text-xs text-center">{paymentMethodLabels[row.paymentMethod]}</TableCell>

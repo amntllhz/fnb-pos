@@ -64,7 +64,7 @@ export function HistoryFilter({ result, isOwner }: { result: HistoryResult; isOw
                         <Search className="size-3.5 text-muted-foreground" />
                     </InputGroupAddon>
                     <InputGroupInput
-                        placeholder="Cari no. transaksi..."
+                        placeholder="Cari no. atau nama..."
                         value={filter.q}
                         onChange={(e) => filter.setQ(e.target.value)}
                         className="text-xs placeholder:text-xs"

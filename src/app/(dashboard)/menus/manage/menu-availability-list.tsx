@@ -10,8 +10,13 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { setMenuAvailability } from "@/lib/actions/menu"
 import { formatRupiah } from "@/lib/format"
+import {
+    AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+    AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { Button } from "@/components/ui/button"
+import { setAllMenusAvailable, setMenuAvailability } from "@/lib/actions/menu"
 
 type Item = { id: string; name: string; price: number; isAvailable: boolean }
 type Filter = "all" | "ready" | "habis"
@@ -65,6 +70,27 @@ function MenuRow({ menu }: { menu: Item }) {
 export function MenuAvailabilityList({ menus }: { menus: Item[] }) {
     const [q, setQ] = useState("")
     const [filter, setFilter] = useState<Filter>("all")
+    const [resetting, setResetting] = useState(false)
+
+    async function handleSetAllReady() {
+        setResetting(true)
+        try {
+            const res = await setAllMenusAvailable()
+            if (res.success)
+                toast.success(`${counts.habis} Menu kembali tersedia`, {
+                    description: "Ketersediaan menu telah diperbarui",
+                    icon:
+                        <svg className="size-4 text-green-500" width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7.5 12L10.5 15L16.5 9M7.8 21H16.2C17.8802 21 18.7202 21 19.362 20.673C19.9265 20.3854 20.3854 19.9265 20.673 19.362C21 18.7202 21 17.8802 21 16.2V7.8C21 6.11984 21 5.27976 20.673 4.63803C20.3854 4.07354 19.9265 3.6146 19.362 3.32698C18.7202 3 17.8802 3 16.2 3H7.8C6.11984 3 5.27976 3 4.63803 3.32698C4.07354 3.6146 3.6146 4.07354 3.32698 4.63803C3 5.27976 3 6.11984 3 7.8V16.2C3 17.8802 3 18.7202 3.32698 19.362C3.6146 19.9265 4.07354 20.3854 4.63803 20.673C5.27976 21 6.11984 21 7.8 21Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                })
+            else toast.error(res.error)
+        } catch {
+            toast.error("Gagal memperbarui menu")
+        } finally {
+            setResetting(false)
+        }
+    }
 
     const isSearching = q.trim().length > 0
 
@@ -117,6 +143,40 @@ export function MenuAvailabilityList({ menus }: { menus: Item[] }) {
                     </TabsList>
 
                     <div className="flex flex-1 items-center justify-end gap-2">
+                        {counts.habis > 0 && (
+                            <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <Button type="button" size="sm" className="h-8 bg-prim text-xs hover:bg-prim-dark" disabled={resetting}>
+
+                                        {resetting ? "Memproses..." :
+                                            <div className="flex gap-2 items-center">
+                                                <svg className="size-3.5" width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M9 11L12 14L22 4M16 3H7.8C6.11984 3 5.27976 3 4.63803 3.32698C4.07354 3.6146 3.6146 4.07354 3.32698 4.63803C3 5.27976 3 6.11984 3 7.8V16.2C3 17.8802 3 18.7202 3.32698 19.362C3.6146 19.9265 4.07354 20.3854 4.63803 20.673C5.27976 21 6.11984 21 7.8 21H16.2C17.8802 21 18.7202 21 19.362 20.673C19.9265 20.3854 20.3854 19.9265 20.673 19.362C21 18.7202 21 17.8802 21 16.2V12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                </svg>
+                                                Set semua tersedia
+                                            </div>
+                                        }
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent className="flex w-full flex-col items-center justify-center">
+                                    <div className="space-y-1 py-1.5">
+                                        <AlertDialogTitle className="px-5 text-center text-xs font-semibold text-gray-800">
+                                            Jadikan semua menu ready?
+                                        </AlertDialogTitle>
+                                        <AlertDialogDescription className="max-w-60 text-center text-[11px] text-gray-400">
+                                            {counts.habis} menu yang sedang habis akan ditandai ready lagi.
+                                        </AlertDialogDescription>
+                                    </div>
+                                    <div className="mt-2 flex w-full items-center justify-center gap-3">
+                                        <AlertDialogCancel className="flex-1 text-xs">Batal</AlertDialogCancel>
+                                        <AlertDialogAction className="flex-1 bg-prim! text-xs hover:bg-prim-dark!" onClick={handleSetAllReady}>
+                                            Ya, set ready
+                                        </AlertDialogAction>
+                                    </div>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                        )}
+
                         <InputGroup className="h-8 max-w-56">
                             <InputGroupAddon align="inline-start">
                                 <Search className="size-3.5 text-muted-foreground" />
