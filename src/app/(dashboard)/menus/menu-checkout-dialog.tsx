@@ -173,6 +173,22 @@ export function MenuCheckoutDialog({ open, onOpenChange, items, totalPrice, onSu
                                                 className="text-xs"
                                             />
                                         </InputGroup>
+
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {[totalPrice, ...[10000, 20000, 50000, 100000].filter((n) => n > totalPrice)].map((amount, i) => (
+                                                <Button
+                                                    key={amount}
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="xs"
+                                                    className="text-[10px]"
+                                                    onClick={() => checkout.changeAmountPaid(amount)}
+                                                >
+                                                    {i === 0 ? 'Uang Pas' : formatRupiah(amount)}
+                                                </Button>
+                                            ))}
+                                        </div>
+
                                         {fieldError && <FieldError className="text-[10px]">{fieldError}</FieldError>}
                                         {amountPaid !== undefined && amountPaid >= totalPrice && (
                                             <p className="text-[10px] text-muted-foreground">

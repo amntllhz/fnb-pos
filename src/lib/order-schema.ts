@@ -20,3 +20,5 @@ export const orderSchema = z.object({
     customerName: z.string().trim().min(1, "Nama customer wajib diisi").max(50),
     cashierId: z.string().min(1),
 })
+
+export const voidReasonSchema = z.string().trim().min(1).max(100)

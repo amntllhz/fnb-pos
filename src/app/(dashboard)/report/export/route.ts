@@ -54,6 +54,7 @@ export async function GET(request: Request) {
             paymentMethod: true,
             amountPaid: true,
             status: true,
+            voidReason: true,
             cancelledAt: true,
             cashier: { select: { name: true } },
             items: { select: { quantity: true } },
@@ -61,7 +62,7 @@ export async function GET(request: Request) {
     })
 
     const csv = toCsv([
-        ["No. Transaksi", "Tanggal", "Waktu", "Pelanggan", "Kasir", "Metode", "Total Porsi", "Total", "Uang Diterima", "Kembalian", "Status", "Dibatalkan Pada"],
+        ["No. Transaksi", "Tanggal", "Waktu", "Pelanggan", "Kasir", "Metode", "Total Porsi", "Total", "Uang Diterima", "Kembalian", "Status", "Dibatalkan Pada", "Alasan Batal"],
         ...orders.map((o) => [
             formatOrderNumber(o.orderNumber),
             dateToYmd(o.orderDate),
@@ -75,6 +76,7 @@ export async function GET(request: Request) {
             o.amountPaid !== null ? o.amountPaid - o.total : null,
             orderStatusLabels[o.status],
             o.cancelledAt ? dateTimeFormat.format(o.cancelledAt) : null,
+            o.voidReason,
         ]),
     ])
 

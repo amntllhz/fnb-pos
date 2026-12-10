@@ -12,6 +12,7 @@ import { receiptSelect, toReceipt } from '@/lib/queries/receipt'
 import { OPEN_HOUR, CLOSE_HOUR, isOpenHour } from '@/lib/business-hours'
 import { getBusinessNow } from '@/lib/business-now'
 import { isFinalDay } from '@/lib/export-period'
+import { voidReasonSchema } from '@/lib/order-schema'
 
 export async function createOrder(input: unknown) {
     // 1. Harus login (kasir dan owner sama-sama boleh bikin transaksi)
@@ -126,7 +127,7 @@ export async function getReceipt(orderId: unknown) {
     return { success: true as const, error: null, receipt: await toReceipt(order) }
 }
 
-export async function voidOrder(orderId: unknown) {
+export async function voidOrder(orderId: unknown, reason: unknown) {
     // 1. Harus login dan harus owner (dicek di server, bukan cuma disembunyikan di UI)
     const session = await auth.api.getSession({ headers: await headers() })
     if (!session) return { success: false as const, error: 'Belum login' }
@@ -136,7 +137,10 @@ export async function voidOrder(orderId: unknown) {
     if (typeof orderId !== 'string') {
         return { success: false as const, error: 'Transaksi tidak ditemukan' }
     }
-
+    const parsedReason = voidReasonSchema.safeParse(reason)
+    if (!parsedReason.success) {
+        return { success: false as const, error: 'Alasan pembatalan wajib diisi (maksimal 100 karakter)' }
+    }
     const now = getBusinessNow()
     if (isFinalDay(now.todayYmd, now)) {
         return { success: false as const, error: `Penjualan sudah ditutup setelah jam ${CLOSE_HOUR}.00, transaksi tidak bisa dibatalkan` }
@@ -145,7 +149,7 @@ export async function voidOrder(orderId: unknown) {
     // 2. Satu update atomik: hanya order COMPLETED yang bisa di-void, jadi tidak bisa dua kali
     const { count } = await prisma.order.updateMany({
         where: { id: orderId, status: 'COMPLETED', orderDate: getBusinessDate() },
-        data: { status: 'CANCELLED', cancelledAt: new Date() },
+        data: { status: 'CANCELLED', cancelledAt: new Date(), voidReason: parsedReason.data }
     })
     if (count === 0) {
         return { success: false as const, error: 'Transaksi tidak ditemukan, sudah dibatalkan, atau bukan transaksi hari ini' }

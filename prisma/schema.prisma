@@ -76,6 +76,7 @@ model Order {
   paymentMethod PaymentMethod
   amountPaid    Int?
   status        OrderStatus   @default(COMPLETED)
+  voidReason    String?
   cancelledAt   DateTime?
   items         OrderItem[]
   createdAt     DateTime      @default(now())

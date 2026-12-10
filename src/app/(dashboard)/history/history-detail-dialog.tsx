@@ -20,6 +20,8 @@ import { getReceipt, voidOrder } from '@/lib/actions/order'
 import { HistoryStatusBadge } from './history-status-badge'
 import type { HistoryRow } from './types'
 import Delete from "@/assets/delete.svg"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 
 type Props = { row: HistoryRow | null; isOwner: boolean; onClose: () => void }
 
@@ -39,6 +41,8 @@ function DetailBody({ row, isOwner, onClose }: { row: HistoryRow; isOwner: boole
     const [receipt, setReceipt] = useState<ReceiptData | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [isVoiding, setIsVoiding] = useState(false)
+    const [reason, setReason] = useState("")
+    const [reasonError, setReasonError] = useState<string | null>(null)
     const receiptRef = useRef<HTMLDivElement>(null)
 
     // ponytail: logika cetak disalin dari menu-checkout-success, ekstrak kalau ada pemakai ketiga
@@ -61,9 +65,14 @@ function DetailBody({ row, isOwner, onClose }: { row: HistoryRow; isOwner: boole
     }, [row.id])
 
     async function handleVoid() {
+        const trimmed = reason.trim()
+        if (!trimmed) {
+            setReasonError("Alasan pembatalan wajib diisi")
+            return
+        }
         setIsVoiding(true)
         try {
-            const res = await voidOrder(row.id)
+            const res = await voidOrder(row.id, trimmed)
             if (res.success) {
                 toast.success(`Transaksi ${formatOrderNumber(row.orderNumber)} dibatalkan`)
                 onClose()
@@ -86,6 +95,12 @@ function DetailBody({ row, isOwner, onClose }: { row: HistoryRow; isOwner: boole
                 </DialogTitle>
                 <DialogDescription className="text-xs">Detail transaksi</DialogDescription>
             </DialogHeader>
+
+            {row.status === "CANCELLED" && row.voidReason && (
+                <p className="rounded-md bg-neutral-50 px-3 py-2 text-[11px] text-neutral-500 ring-1 ring-inset ring-neutral-200">
+                    Alasan dibatalkan: {row.voidReason}
+                </p>
+            )}
 
             {error ? (
                 <p className="py-10 text-center text-xs text-destructive">{error}</p>
@@ -125,9 +140,22 @@ function DetailBody({ row, isOwner, onClose }: { row: HistoryRow; isOwner: boole
                                         Transaksi akan ditandai dibatalkan dan tidak bisa dikembalikan.
                                     </AlertDialogDescription>
                                 </div>
+                                <Field className="w-full">
+                                    <FieldLabel className="text-[11px]! font-normal text-gray-400 justify-center items-center" htmlFor="void-reason">Alasan pembatalan :</FieldLabel>
+                                    <Input
+                                        id="void-reason"
+                                        value={reason}
+                                        onChange={(e) => { setReason(e.target.value); setReasonError(null) }}
+                                        placeholder="Contoh: salah input pesanan"
+                                        maxLength={100}
+                                        aria-invalid={!!reasonError}
+                                        className="placeholder:text-xs! placeholder:text-neutral-300!"
+                                    />
+                                    {reasonError && <FieldError className="text-[10px]">{reasonError}</FieldError>}
+                                </Field>
                                 <div className="mt-2 flex w-full items-center justify-center gap-3">
                                     <AlertDialogCancel className="flex-1 text-xs">Batal</AlertDialogCancel>
-                                    <AlertDialogAction className="flex-1 bg-prim! text-xs hover:bg-prim-dark!" onClick={handleVoid}>
+                                    <AlertDialogAction className="flex-1 bg-prim! text-xs hover:bg-prim-dark!" onClick={(e) => { e.preventDefault(); handleVoid() }}>
                                         Void
                                     </AlertDialogAction>
                                 </div>
